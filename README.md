@@ -1,6 +1,6 @@
 # commit-no-coauthor
 
-A single-file Claude Code skill that tells the agent to write commit messages with no
+A single-file skill that tells a coding agent to write commit messages with no
 `Co-Authored-By:` trailer. The whole product is `SKILL.md`; there is nothing to build or
 install beyond copying that file, plus one optional git config key for exemptions.
 
@@ -16,14 +16,17 @@ enforcement and no background process behind it.
 
 ## Install
 
-The file currently lives in this directory and is installed nowhere. Put it at one of:
+Clone the repo and copy `SKILL.md` into the skills directory your agent loads from, inside a
+folder named `commit-no-coauthor`:
 
-```
-~/.claude/skills/commit-no-coauthor/SKILL.md      # every repo you work in
-.claude/skills/commit-no-coauthor/SKILL.md        # this repo only
+```bash
+git clone https://github.com/elvuel/commit-no-coauthor
+mkdir -p <your-skills-dir>/commit-no-coauthor
+cp commit-no-coauthor/SKILL.md <your-skills-dir>/commit-no-coauthor/
 ```
 
-The directory name and the `name:` field in the frontmatter are both `commit-no-coauthor`.
+The folder name must match the `name:` field in the frontmatter. Put it in the user-level skills
+directory to apply to every repo, or in the project's own skills directory to apply to one.
 
 ## The rule and the precedence
 

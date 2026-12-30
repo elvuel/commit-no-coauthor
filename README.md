@@ -114,16 +114,25 @@ and `chmod +x` it, or point `core.hooksPath` at a tracked directory so it surviv
 
 Two modes, chosen by `commit.coauthor.mode`:
 
-- `reject` (default) — the commit fails and the offending email is named. You decide what to do.
-- `strip` — the non-exempt trailer lines are removed from the message and the commit proceeds.
-  Silent, so you may not notice it fired.
+- `strip` (default) — the non-exempt trailer lines are removed from the message and the commit
+  proceeds. Silent, so you may not notice it fired.
+- `reject` — the commit fails and the offending email is named. You decide what to do.
 
 Both honour `commit.coauthor.exemptions`; a value of `*` disables the hook entirely. An unknown
-mode falls back to `reject`.
+mode falls back to `strip`.
+
+To install it, invoke the skill with the mode you want:
+
+    /commit-no-coauthor git-hook strip
+    /commit-no-coauthor git-hook reject
+
+Omitting the mode installs the default, `strip`. The agent writes the hook into the repo and tells
+you where it landed. Changing the mode later needs no rewrite: set `commit.coauthor.mode` and the
+hook picks it up at the next commit.
 
 ```sh
 #!/bin/sh
-# Enforce the no-Co-Authored-By rule. Mode: commit.coauthor.mode = reject (default) | strip.
+# Enforce the no-Co-Authored-By rule. Mode: commit.coauthor.mode = strip (default) | reject.
 # Exemptions: commit.coauthor.exemptions, one email per value; "*" disables the rule.
 
 msg="$1"
@@ -133,7 +142,7 @@ exempt=$(git config --get-all commit.coauthor.exemptions 2>/dev/null)
 printf '%s\n' "$exempt" | grep -qx '\*' && exit 0
 
 mode=$(git config --get commit.coauthor.mode 2>/dev/null)
-[ "$mode" = strip ] || mode=reject
+[ "$mode" = reject ] || mode=strip
 
 # Emails of the trailers that are not exempt.
 drop=$(grep -i 'co-authored-by' "$msg" | while IFS= read -r line; do

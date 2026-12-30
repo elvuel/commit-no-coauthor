@@ -24,17 +24,21 @@ trailer on copy.
 
 ## Exemptions
 
-A trailer is allowed when its email matches a line in the exemption list. Match on the email
-part only, case-insensitively, whole address — names vary, addresses do not. Exempt trailers
-are neither added nor stripped by this skill.
+The list lives in git config under the key `commit.coauthor.exemptions`, one value per address.
+Read it with:
 
-The list is empty by default. Add one address per line:
+    git config --get-all commit.coauthor.exemptions
 
-    alice@example.com
-    bot@example.com
+No output means the list is empty and no trailer is allowed; exit code 1 with no output is that
+normal empty case, not a failure. Match a trailer against the list on the email part only,
+case-insensitively, whole address — names vary, addresses do not.
 
-A single `*` on its own line turns the rule off entirely: trailers may be added, nothing is
-verified, nothing is stripped.
+Set it for every repo with `git config --global commit.coauthor.exemptions <email>`, or for one
+repo by dropping `--global`. The value is machine-local and not in version control, so a fresh
+clone starts with an empty list.
+
+A value of `*` turns the rule off entirely: trailers may be added, nothing is verified, nothing
+is stripped.
 
 ## Procedure
 
@@ -42,11 +46,11 @@ verified, nothing is stripped.
 2. Commit in whatever form: `-m`, chained `-m`, `-F`, heredoc, temp file, `--amend`,
    `--amend --no-edit`, `commit -C <sha>`, a configured `commit.template`.
 3. Verify **after** the commit, not before. Run `git log -1 --format=%B` and search the whole
-   message, case-insensitively, for `co-authored-by`. Any hit whose email is not exempt means
-   the line is in the commit. Search the whole message, not just the trailer block: a line a
-   hook appended straight after the subject, or an indented one, is not a trailer and a
-   trailer-only view misses it. If the command itself fails, that is not clean — find out why
-   before concluding anything.
+   message, case-insensitively, for `co-authored-by`. A hit whose email is not in
+   `git config --get-all commit.coauthor.exemptions` means the line is in the commit. Search the
+   whole message, not just the trailer block: a line a hook appended straight after the subject,
+   or an indented one, is not a trailer and a trailer-only view misses it. If the command itself
+   fails, that is not clean — find out why before concluding anything.
 4. Remove every non-exempt hit you wrote: `git commit --amend -m "<full message, no trailer>"`,
    dropping the blank line that preceded it. Add `--allow-empty` when the amended message would
    be empty. Never fix it with a follow-up commit.

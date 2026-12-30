@@ -34,8 +34,8 @@ normal empty case, not a failure. Match a trailer against the list on the email 
 case-insensitively, whole address — names vary, addresses do not.
 
 Set it for every repo with `git config --global commit.coauthor.exemptions <email>`, or for one
-repo by dropping `--global`. The value is machine-local and not in version control, so a fresh
-clone starts with an empty list.
+repo by dropping `--global`. Neither form is in version control: a per-repo value does not survive
+a fresh clone, and a global value survives only on the machine that set it.
 
 A value of `*` turns the rule off entirely: trailers may be added, nothing is verified, nothing
 is stripped.
@@ -44,7 +44,8 @@ is stripped.
 
 1. Compose the message with no trailer. Do not reserve a blank line for one.
 2. Commit in whatever form: `-m`, chained `-m`, `-F`, heredoc, temp file, `--amend`,
-   `--amend --no-edit`, `commit -C <sha>`, a configured `commit.template`.
+   `--amend --no-edit`, `commit -C <sha>`. A configured `commit.template` supplies the message only
+   when you pass none of those — it is silently ignored otherwise.
 3. Verify **after** the commit, not before. Run `git log -1 --format=%B <rev>` and search the
    whole message, case-insensitively, for `co-authored-by`. `<rev>` is the commit you mean; omit
    it only when you mean HEAD, because without it the command always reads HEAD and pointing it at
@@ -54,8 +55,9 @@ is stripped.
    or an indented one, is not a trailer and a trailer-only view misses it. If the command itself
    fails, that is not clean — find out why before concluding anything.
 4. Remove every non-exempt hit you wrote: `git commit --amend -m "<full message, no trailer>"`,
-   dropping the blank line that preceded it. Add `--allow-empty` when the amended message would
-   be empty. Never fix it with a follow-up commit.
+   dropping the blank line that preceded it. Add `--allow-empty` when the amended commit would be
+   empty, `--allow-empty-message` when the message itself would be. Never fix it with a follow-up
+   commit.
 5. Amend at most twice. If a trailer is still there, a hook is re-adding it: say so in your
    reply and stop. Do not loop.
 
@@ -65,7 +67,10 @@ is stripped.
 - `commit -C <sha>` and `--reuse-message` do the same.
 - `cherry-pick` and rebase replay the original message, trailer included. `git revert` regenerates
   the message and drops the trailer, so it needs no rule.
-- A squash merge takes the PR title and body; a trailer in the body rides along.
+- A squash merge carries the trailer along. GitHub's takes the PR title and body; local
+  `git merge --squash` indents every commit message four spaces under `Squashed commit of the
+  following:`, which puts the trailer outside trailer parsing and out of reach of a
+  trailer-only view.
 
 ## Existing commits
 

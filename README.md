@@ -16,17 +16,14 @@ enforcement and no background process behind it.
 
 ## Install
 
-Clone the repo and copy `SKILL.md` into the skills directory your agent loads from, inside a
-folder named `commit-no-coauthor`:
+Fastest: tell your agent to install the skill.
 
-```bash
-git clone https://github.com/elvuel/commit-no-coauthor
-mkdir -p <your-skills-dir>/commit-no-coauthor
-cp commit-no-coauthor/SKILL.md <your-skills-dir>/commit-no-coauthor/
-```
+    install https://github.com/elvuel/commit-no-coauthor
 
-The folder name must match the `name:` field in the frontmatter. Put it in the user-level skills
-directory to apply to every repo, or in the project's own skills directory to apply to one.
+It lands in the skills directory your agent loads from, in a folder named `commit-no-coauthor` to
+match the frontmatter `name:` field. User-level applies to every repo, project-level to one.
+
+By hand instead: clone the repo and copy `SKILL.md` into that folder.
 
 ## The rule and the precedence
 

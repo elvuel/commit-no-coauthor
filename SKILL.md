@@ -45,8 +45,10 @@ is stripped.
 1. Compose the message with no trailer. Do not reserve a blank line for one.
 2. Commit in whatever form: `-m`, chained `-m`, `-F`, heredoc, temp file, `--amend`,
    `--amend --no-edit`, `commit -C <sha>`, a configured `commit.template`.
-3. Verify **after** the commit, not before. Run `git log -1 --format=%B` and search the whole
-   message, case-insensitively, for `co-authored-by`. A hit whose email is not in
+3. Verify **after** the commit, not before. Run `git log -1 --format=%B <rev>` and search the
+   whole message, case-insensitively, for `co-authored-by`. `<rev>` is the commit you mean; omit
+   it only when you mean HEAD, because without it the command always reads HEAD and pointing it at
+   an older commit silently returns the wrong message. A hit whose email is not in
    `git config --get-all commit.coauthor.exemptions` means the line is in the commit. Search the
    whole message, not just the trailer block: a line a hook appended straight after the subject,
    or an indented one, is not a trailer and a trailer-only view misses it. If the command itself
@@ -67,6 +69,7 @@ is stripped.
 
 ## Existing commits
 
-Leave them. When the user asks for cleanup, rewrite with `git rebase` or `commit --amend`.
+Leave them. When the user asks for cleanup, rewrite with `git rebase` or `commit --amend`, then
+check every rewritten commit, not just HEAD: `git log --format=%B <range>`.
 
 PR bodies are out of scope: an attribution line in a pull request description stays.

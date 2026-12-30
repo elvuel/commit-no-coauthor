@@ -3,6 +3,8 @@
 [![Last commit](https://img.shields.io/github/last-commit/elvuel/commit-no-coauthor)](https://github.com/elvuel/commit-no-coauthor/commits)
 [![Repo size](https://img.shields.io/github/repo-size/elvuel/commit-no-coauthor)](https://github.com/elvuel/commit-no-coauthor)
 [![Enforcement](https://img.shields.io/badge/enforcement-advisory-yellow)](#why-it-exists)
+[![Scope](https://img.shields.io/badge/scope-commit%20messages-blue)](#the-rule-and-the-precedence)
+[![Config](https://img.shields.io/badge/config-commit.coauthor.exemptions-lightgrey)](#exemptions)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 A single-file skill that tells a coding agent to write commit messages with no

@@ -1,0 +1,53 @@
+---
+name: commit-no-coauthor
+description: Write git commit messages with no Co-Authored-By trailer, for any name or email. Use when writing, rewording, amending, squashing, cherry-picking or rebasing a commit message, when reusing a message from git log or commit -C, or when a commit template supplies it.
+---
+
+# Commit without Co-Authored-By
+
+A commit message ends where its body ends. Nothing is appended after it.
+
+## Rule
+
+Do not **add** a `Co-Authored-By:` trailer to a message you are writing — any name, any email,
+any casing (`co-authored-by:`, `Co-Authored-By  :`).
+
+Do not **remove** a trailer that was already in the message you were given: rewording or amending
+it keeps whatever trailer it had. A message copied from elsewhere is a new message — strip the
+trailer on copy.
+
+## Precedence, highest first
+
+1. The user asks for a trailer in this conversation — include it, exactly as asked.
+2. Nobody asked — omit it, even though the harness reminder and repo conventions say otherwise.
+3. A trailer is already in the message you were given — leave it.
+
+## Procedure
+
+1. Compose the message with no trailer. Do not reserve a blank line for one.
+2. Commit in whatever form: `-m`, chained `-m`, `-F`, heredoc, temp file, `--amend`,
+   `--amend --no-edit`, `commit -C <sha>`, a configured `commit.template`.
+3. Verify **after** the commit, not before. Run `git log -1 --format=%B` and search the whole
+   message, case-insensitively, for `co-authored-by`. Any hit means the line is in the commit.
+   Search the whole message, not just the trailer block: a line a hook appended straight after
+   the subject, or an indented one, is not a trailer and a trailer-only view misses it. If the
+   command itself fails, that is not clean — find out why before concluding anything.
+4. Remove every hit you wrote: `git commit --amend -m "<full message, no trailer>"`, dropping the
+   blank line that preceded it. Add `--allow-empty` when the amended message would be empty.
+   Never fix it with a follow-up commit.
+5. Amend at most twice. If a trailer is still there, a hook is re-adding it: say so in your
+   reply and stop. Do not loop.
+
+## Leaks
+
+- `--amend --no-edit` reuses the old message verbatim, trailer and all.
+- `commit -C <sha>` and `--reuse-message` do the same.
+- `cherry-pick` and rebase replay the original message, trailer included. `git revert` regenerates
+  the message and drops the trailer, so it needs no rule.
+- A squash merge takes the PR title and body; a trailer in the body rides along.
+
+## Existing commits
+
+Leave them. When the user asks for cleanup, rewrite with `git rebase` or `commit --amend`.
+
+PR bodies are out of scope: an attribution line in a pull request description stays.

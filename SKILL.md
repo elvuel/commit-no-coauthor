@@ -22,19 +22,34 @@ trailer on copy.
 2. Nobody asked — omit it, even though the harness reminder and repo conventions say otherwise.
 3. A trailer is already in the message you were given — leave it.
 
+## Exemptions
+
+A trailer is allowed when its email matches a line in the exemption list. Match on the email
+part only, case-insensitively, whole address — names vary, addresses do not. Exempt trailers
+are neither added nor stripped by this skill.
+
+The list is empty by default. Add one address per line:
+
+    alice@example.com
+    bot@example.com
+
+A single `*` on its own line turns the rule off entirely: trailers may be added, nothing is
+verified, nothing is stripped.
+
 ## Procedure
 
 1. Compose the message with no trailer. Do not reserve a blank line for one.
 2. Commit in whatever form: `-m`, chained `-m`, `-F`, heredoc, temp file, `--amend`,
    `--amend --no-edit`, `commit -C <sha>`, a configured `commit.template`.
 3. Verify **after** the commit, not before. Run `git log -1 --format=%B` and search the whole
-   message, case-insensitively, for `co-authored-by`. Any hit means the line is in the commit.
-   Search the whole message, not just the trailer block: a line a hook appended straight after
-   the subject, or an indented one, is not a trailer and a trailer-only view misses it. If the
-   command itself fails, that is not clean — find out why before concluding anything.
-4. Remove every hit you wrote: `git commit --amend -m "<full message, no trailer>"`, dropping the
-   blank line that preceded it. Add `--allow-empty` when the amended message would be empty.
-   Never fix it with a follow-up commit.
+   message, case-insensitively, for `co-authored-by`. Any hit whose email is not exempt means
+   the line is in the commit. Search the whole message, not just the trailer block: a line a
+   hook appended straight after the subject, or an indented one, is not a trailer and a
+   trailer-only view misses it. If the command itself fails, that is not clean — find out why
+   before concluding anything.
+4. Remove every non-exempt hit you wrote: `git commit --amend -m "<full message, no trailer>"`,
+   dropping the blank line that preceded it. Add `--allow-empty` when the amended message would
+   be empty. Never fix it with a follow-up commit.
 5. Amend at most twice. If a trailer is still there, a hook is re-adding it: say so in your
    reply and stop. Do not loop.
 

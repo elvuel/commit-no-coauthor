@@ -106,3 +106,63 @@ The honest limit: a `prepare-commit-msg` or `commit-msg` hook, or a configured `
 can still put a trailer in after the agent has written a clean one, and the skill can only react
 to it by amending. Two amends and it gives up and tells you. A hook that re-adds the trailer beats
 the skill every time; one that rejects the message outright is the only guarantee that holds.
+
+## Optional: enforce it with a git hook
+
+The skill is advisory. A `commit-msg` hook is the guarantee. Install it at `.git/hooks/commit-msg`
+and `chmod +x` it, or point `core.hooksPath` at a tracked directory so it survives a clone.
+
+Two modes, chosen by `commit.coauthor.mode`:
+
+- `reject` (default) — the commit fails and the offending email is named. You decide what to do.
+- `strip` — the non-exempt trailer lines are removed from the message and the commit proceeds.
+  Silent, so you may not notice it fired.
+
+Both honour `commit.coauthor.exemptions`; a value of `*` disables the hook entirely. An unknown
+mode falls back to `reject`.
+
+```sh
+#!/bin/sh
+# Enforce the no-Co-Authored-By rule. Mode: commit.coauthor.mode = reject (default) | strip.
+# Exemptions: commit.coauthor.exemptions, one email per value; "*" disables the rule.
+
+msg="$1"
+grep -qi 'co-authored-by' "$msg" || exit 0
+
+exempt=$(git config --get-all commit.coauthor.exemptions 2>/dev/null)
+printf '%s\n' "$exempt" | grep -qx '\*' && exit 0
+
+mode=$(git config --get commit.coauthor.mode 2>/dev/null)
+[ "$mode" = strip ] || mode=reject
+
+# Emails of the trailers that are not exempt.
+drop=$(grep -i 'co-authored-by' "$msg" | while IFS= read -r line; do
+  e=$(printf '%s\n' "$line" | sed -n 's/.*<\([^>]*\)>.*/\1/p')
+  [ -z "$e" ] && e=$(printf '%s\n' "$line" | sed 's/^[^:]*://; s/^[[:space:]]*//')
+  e=$(printf '%s\n' "$e" | tr 'A-Z' 'a-z')
+  printf '%s\n' "$exempt" | grep -qix -e "$e" || printf '%s\n' "$e"
+done)
+[ -z "$drop" ] && exit 0
+
+if [ "$mode" = strip ]; then
+  tmp="$msg.tmp"
+  : > "$tmp"
+  while IFS= read -r line; do
+    if printf '%s\n' "$line" | grep -qi 'co-authored-by'; then
+      e=$(printf '%s\n' "$line" | sed -n 's/.*<\([^>]*\)>.*/\1/p')
+      [ -z "$e" ] && e=$(printf '%s\n' "$line" | sed 's/^[^:]*://; s/^[[:space:]]*//')
+      e=$(printf '%s\n' "$e" | tr 'A-Z' 'a-z')
+      printf '%s\n' "$exempt" | grep -qix -e "$e" && printf '%s\n' "$line" >> "$tmp"
+    else
+      printf '%s\n' "$line" >> "$tmp"
+    fi
+  done < "$msg"
+  awk 'NF{p=NR} {l[NR]=$0} END{for(i=1;i<=p;i++) print l[i]}' "$tmp" > "$msg"
+  rm -f "$tmp"
+  exit 0
+fi
+
+printf 'commit-msg: non-exempt Co-Authored-By trailer(s): %s\n' "$(printf '%s' "$drop" | tr '\n' ' ')" >&2
+printf 'Set commit.coauthor.mode=strip to remove them instead, or add the email to commit.coauthor.exemptions.\n' >&2
+exit 1
+```

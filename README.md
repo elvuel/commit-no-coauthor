@@ -1,5 +1,9 @@
 # commit-no-coauthor
 
+[![Last commit](https://img.shields.io/github/last-commit/elvuel/commit-no-coauthor)](https://github.com/elvuel/commit-no-coauthor/commits)
+[![Repo size](https://img.shields.io/github/repo-size/elvuel/commit-no-coauthor)](https://github.com/elvuel/commit-no-coauthor)
+[![Enforcement](https://img.shields.io/badge/enforcement-advisory-yellow)](#why-it-exists)
+
 A single-file skill that tells a coding agent to write commit messages with no
 `Co-Authored-By:` trailer. The whole product is `SKILL.md`; there is nothing to build or
 install beyond copying that file, plus one optional git config key for exemptions.
